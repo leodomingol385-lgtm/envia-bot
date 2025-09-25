@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  envia-processor:
+    build: .
+    restart: unless-stopped
+    environment:
+      - GMAIL_IMAP_HOST=${GMAIL_IMAP_HOST}
+      - GMAIL_USER=${GMAIL_USER}
+      - GMAIL_PASS=${GMAIL_PASS}
+      - ENVIA_USER=${ENVIA_USER}
+      - ENVIA_PASS=${ENVIA_PASS}
+      - N8N_WEBHOOK_URL=${N8N_WEBHOOK_URL}
+      - COUNTRY_CODE=${COUNTRY_CODE}
+      - SCHEDULE_MINUTES=${SCHEDULE_MINUTES}
+      - LOG_LEVEL=${LOG_LEVEL}
+      - DRY_RUN=${DRY_RUN}
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - /tmp/pdfenv:/tmp/pdfenv
+    networks:
+      - envia-network
+    healthcheck:
+      test: ["CMD", "python", "-c", "import requests; requests.get('http://localhost:8080/health', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+networks:
+  envia-network:
+    driver: bridge
+
+volumes:
+  envia-data:
+  envia-logs:
